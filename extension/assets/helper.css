@@ -1,0 +1,306 @@
+
+/* Кнопки-триггеры */
+.helper-btn {
+  position: fixed;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  z-index: 9999;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 18px;
+  top: 10px;
+}
+
+.helper-btn:hover {
+  background: #f0f0f0;
+}
+
+/* Размещение кнопок */
+#btn-tags {
+  top: 55px;
+}
+
+#btn-templates {
+  top: 100px;
+}
+
+#btn-remove-chat{
+  top: 145px;
+}
+
+#btn-copy-limit{
+  top: 190px;
+}
+
+#btn-copy-lotteries{
+  top: 235px;
+}
+
+#btn-filter-today{
+  top: 280px;
+}
+
+#btn-auto-click{
+  top: 325px;
+}
+
+#btn-auto-refresh{
+  top: 370px;
+}
+
+#btn-check-payment{
+  top: 415px;
+}
+
+#btn-check-reject{
+  top: 460px;
+}
+
+#btn-multi-account{
+  top: 505px;
+}
+
+/* Общий стиль панелей */
+
+/* Хедеры панелей */
+.helper-header {
+  background: #eee;
+  cursor: move;
+  padding: 4px;
+  font-weight: bold;
+  border-radius: 4px;
+}
+
+#tag-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+#tag-list button {
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#tag-list button:hover {
+  background: #e0e0e0;
+}
+
+#tpl-list div {
+  padding: 4px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+}
+
+#tpl-list div:hover {
+  background: #f9f9f9;
+}
+
+.template-category {
+  font-weight: 600;
+  cursor: pointer;
+  background: #f1f1f1;
+  padding: 3px;
+  margin-top: 5px;
+}
+
+.template-category span {
+  margin-left: 5px;
+  font-weight: normal;
+  font-size: 12px;
+  color: #666;
+}
+
+.template-item {
+  padding-left: 10px;
+  display: none;
+}
+
+.template-item p {
+  cursor: pointer;
+  font-size: 13px;
+  color: #555;
+  margin: 2px 0;
+}
+
+.error-word {
+  text-decoration: red wavy underline;
+  text-decoration-thickness: 2px;
+}
+
+/* === Кнопки і панелі === */
+.helper-btn.danger {
+  background-color: #f44336;
+  color: #fff;
+}
+
+.helper-btn.success {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+.helper-panel {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  min-width: 300px;
+  z-index: 10000;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.helper-header {
+  font-weight: bold;
+  cursor: move;
+  margin-bottom: 10px;
+}
+
+/* Модалка */
+#duties-container {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shift-btn {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  margin: 2px 0;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: none;
+  z-index: 9998;
+}
+
+/* Пошук шаблонів */
+.template-category {
+  font-weight: bold;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.template-item {
+  margin-left: 10px;
+  padding: 4px 0;
+}
+
+.template-item p {
+  margin: 2px 0 0 0;
+  cursor: pointer;
+}
+
+/* Підсвічування слів у чаті */
+.highlight {
+  text-decoration: red wavy underline;
+}
+
+#helper-dock {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  width: 160px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  z-index: 9999;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+#helper-dock .helper-header {
+  background: #eee;
+  padding: 4px;
+  cursor: move;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+}
+
+#helper-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+
+.multi-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  z-index: 1000;
+  width: 420px;
+  font-family: Arial, sans-serif;
+}
+
+.multi-panel-header {
+  cursor: move;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+  user-select: none;
+}
+
+.multi-input {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.multi-btn-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.multi-btn {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  background: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+
+.multi-btn:hover {
+  background: #0056d2;
+}
+
+.copied-notification {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+}

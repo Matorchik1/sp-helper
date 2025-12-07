@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Support Helper",
+  "version": "1.0",
+  "description": "Інструмент для спрощення саппорту",
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:5001/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "./assets/js/utils.js",
+        "./assets/js/shifts.js",
+        "content.js"
+      ],
+      "css": [
+        "./assets/content.css",
+        "./assets/helper.css"
+      ]
+    }
+  ]
+}

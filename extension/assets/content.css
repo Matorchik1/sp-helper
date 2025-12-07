@@ -1,0 +1,77 @@
+
+
+/* Success */
+.success {
+  color: #155724;             /* тёмный зелёный текст */
+  background-color: #d4edda;  /* светло-зелёный фон */
+  border: 1px solid #c3e6cb;  /* обводка */
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+/* Danger */
+.danger {
+  color: #721c24;             /* тёмный красный текст */
+  background-color: #f8d7da;  /* светло-красный фон */
+  border: 1px solid #f5c6cb;  /* обводка */
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+#hashtag-helper {
+    position: fixed;
+    top: 100px;
+    left: 100px;
+    width: 240px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    z-index: 999999;
+    font-family: sans-serif;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#hashtag-header {
+    background: #007bff;
+    color: white;
+    padding: 6px;
+    cursor: move;
+    border-radius: 8px 8px 0 0;
+    text-align: center;
+}
+
+#hashtag-list {
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Кнопка тегу */
+#hashtag-list button {
+    padding: 2px 5px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: #f9f9f9;
+    transition: background-color 0.3s;
+    color: rgb(0, 0, 0);
+}
+
+/* Ефект копіювання (тимчасовий зелений) */
+#hashtag-list button.copied {
+    background-color: rgba(0, 255, 0, 0.5) !important;
+}
+
+/* Замочок */
+#lock-toggle {
+    cursor: pointer;
+    user-select: none;
+}
+
+#tpl-panel {
+    max-height: 80vh; /* або будь-яке інше значення */
+    overflow-y: auto;
+}

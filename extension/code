@@ -1,0 +1,276 @@
+(async () => {
+  function normalizeUrl(url) {
+    return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  }
+
+  async function isAllowedSite() {
+    try {
+      const res = await fetch("http://localhost:5000/api/sites");
+      const sites = await res.json();
+      const currentHost = window.location.hostname;
+      return sites.some(site => normalizeUrl(site.url) === currentHost);
+    } catch {
+      return false;
+    }
+  }
+
+  function makeDraggable(container, header) {
+    let isDragging = false, offsetX = 0, offsetY = 0;
+    header.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      offsetX = e.clientX - container.offsetLeft;
+      offsetY = e.clientY - container.offsetTop;
+    });
+    document.addEventListener("mousemove", (e) => {
+      if (isDragging) {
+        container.style.left = `${e.clientX - offsetX}px`;
+        container.style.top = `${e.clientY - offsetY}px`;
+      }
+    });
+    document.addEventListener("mouseup", () => (isDragging = false));
+  }
+
+  // --- повертає ім’я у кличному відмінку ---
+  // --- Vocative ---
+  function toVocative(name) {
+    if (!name) return name;
+    const n = name.trim();
+    const proper = n[0].toUpperCase() + n.slice(1).toLowerCase();
+    const last = proper.slice(-1).toLowerCase();
+
+    if (last === "ь" || last === "й") return proper.slice(0, -1) + "ю";
+    if (last === "а") return proper.slice(0, -1) + "о";
+    if (last === "я") return proper.slice(0, -1) + "є";
+    if ("бвгґджзклмнпрстфхцчшщ".includes(last)) return proper + "у";
+    return proper;
+  }
+
+  async function getVocativeName() {
+    const el = document.querySelector(".answer span span") || document.querySelector(".answer span");
+    let name = el ? el.textContent.trim() : "";
+    if (!name) return "";
+
+    const proper = name[0].toUpperCase() + name.slice(1).toLowerCase();
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/names/variant/${encodeURIComponent(proper)}`);
+      if (res.status === 404) {
+        const voc = toVocative(proper);
+        await fetch("http://localhost:5000/api/names", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ukName: proper, ukVocative: voc, ruVariants: [] })
+        });
+        return voc;
+      } else {
+        const data = await res.json();
+        return data.ukVocative;
+      }
+    } catch {
+      return toVocative(proper);
+    }
+  }
+
+  async function copyToClipboard(text, withName = false) {
+    try {
+      let finalText = text;
+
+      if (withName) {
+        const name = await getVocativeName();
+        if (name) {
+          finalText = `${name}, ${text}`;
+        }
+      }
+
+      await navigator.clipboard.writeText(finalText);
+      showCopiedNotification();
+    } catch (err) {
+      console.error("Clipboard copy error:", err);
+    }
+  }
+
+  if (!(await isAllowedSite())) return;
+
+
+
+  // --- кнопки ---
+  const btnTags = document.createElement("button");
+  btnTags.id = "btn-tags";
+  btnTags.classList.add("helper-btn", "danger");
+  btnTags.textContent = "#";
+  document.body.appendChild(btnTags);
+
+  const btnTemplates = document.createElement("button");
+  btnTemplates.id = "btn-templates";
+  btnTemplates.classList.add("helper-btn", "danger");
+  btnTemplates.textContent = "📑";
+  document.body.appendChild(btnTemplates);
+
+  // --- панели ---
+  const tagPanel = document.createElement("div");
+  tagPanel.id = "tag-panel";
+  tagPanel.className = "helper-panel";
+  tagPanel.innerHTML = `<div class="helper-header">#Теги</div><div id="tag-list"></div>`;
+  document.body.appendChild(tagPanel);
+  makeDraggable(tagPanel, tagPanel.querySelector(".helper-header"));
+
+  const tplPanel = document.createElement("div");
+  tplPanel.id = "tpl-panel";
+  tplPanel.className = "helper-panel";
+  tplPanel.innerHTML = `<div class="helper-header">📑 Шаблони</div><div id="tpl-list"></div>`;
+  document.body.appendChild(tplPanel);
+  makeDraggable(tplPanel, tplPanel.querySelector(".helper-header"));
+
+  // --- загрузка тегов ---
+  async function loadTags(list) {
+    list.innerHTML = "Loading...";
+    try {
+      const res = await fetch("http://localhost:5000/api/hashtags");
+      const tags = await res.json();
+      list.innerHTML = "";
+      tags.forEach(t => {
+        const btn = document.createElement("button");
+        btn.textContent = t.hashtag;
+        btn.addEventListener("click", () => copyToClipboard(t.hashtag, t.useName));
+        list.appendChild(btn);
+      });
+    } catch {
+      list.innerHTML = "Error loading tags";
+    }
+  }
+
+  // --- загрузка шаблонов с группировкой по category ---
+  async function loadTemplates(list) {
+    list.innerHTML = "Loading...";
+    try {
+      const res = await fetch("http://localhost:5000/api/templates");
+      let templates = await res.json();
+      templates = templates.filter(t => t.showInPopup);
+      list.innerHTML = "";
+
+      const searchBox = document.createElement("input");
+      searchBox.type = "text";
+      searchBox.placeholder = "🔍 Пошук шаблонів...";
+      searchBox.style.width = "100%";
+      searchBox.style.padding = "4px";
+      list.appendChild(searchBox);
+
+      const resultsContainer = document.createElement("div");
+      list.appendChild(resultsContainer);
+
+      function renderFiltered(filter = "") {
+        resultsContainer.innerHTML = "";
+        const filtered = templates.filter(t => {
+          const text = `${t.name} ${t.description || ""} ${(t.tags || []).join(" ")}`.toLowerCase();
+          return text.includes(filter.toLowerCase());
+        });
+
+        // Группировка по категории
+        const grouped = {};
+        filtered.forEach(tpl => {
+          const catName = tpl.category?.name || "Без категорії";
+          if (!grouped[catName]) grouped[catName] = [];
+          grouped[catName].push(tpl);
+        });
+
+        Object.entries(grouped).forEach(([catName, items]) => {
+          const catHeader = document.createElement("div");
+          catHeader.className = "template-category";
+          catHeader.textContent = `${catName} (${items.length})`;
+
+          const catItems = document.createElement("div");
+          items.forEach(tpl => {
+            const div = document.createElement("div");
+            div.className = "template-item";
+            div.textContent = tpl.name;
+            if (tpl.description) {
+              const p = document.createElement("p");
+              p.textContent = tpl.description;
+              p.addEventListener("click", () => copyToClipboard(tpl.description, false));
+              div.appendChild(p);
+            }
+            catItems.appendChild(div);
+          });
+
+          catHeader.addEventListener("click", () => {
+            Array.from(catItems.children).forEach(c => {
+              c.style.display = c.style.display === "none" ? "block" : "none";
+            });
+          });
+
+          resultsContainer.appendChild(catHeader);
+          resultsContainer.appendChild(catItems);
+        });
+      }
+
+      renderFiltered();
+      searchBox.addEventListener("input", e => renderFiltered(e.target.value));
+
+    } catch {
+      list.innerHTML = "Error loading templates";
+    }
+  }
+
+  // --- спостереження за текстом чату ---
+function observeChatText() {
+  const waitForChat = setInterval(() => {
+    const chatContainer = document.querySelector('#chat-feed-text-area-id');
+    if (!chatContainer) return;
+
+    clearInterval(waitForChat);
+
+    function highlightWordInNode(node, word) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const regex = new RegExp(`(${word})`, "gi");
+        if (regex.test(node.textContent)) {
+          const span = document.createElement("span");
+          span.innerHTML = node.textContent.replace(
+            regex,
+            `<span class="highlight" style="text-decoration: red wavy underline;">$1</span>`
+          );
+          node.replaceWith(span);
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains("highlight")) {
+        node.childNodes.forEach(child => highlightWordInNode(child, word));
+      }
+    }
+
+    const logAndHighlight = () => {
+      const paragraphs = chatContainer.querySelectorAll('p');
+      paragraphs.forEach(p => {
+        // Не чіпаємо поле вводу, тільки "готові" повідомлення
+        if (!p.closest('[contenteditable="true"]')) {
+          highlightWordInNode(p, "депозит");
+        }
+      });
+    };
+
+    logAndHighlight();
+
+    const observer = new MutationObserver(() => {
+      logAndHighlight();
+    });
+
+    observer.observe(chatContainer, {
+      childList: true,
+      subtree: true
+    });
+  }, 500);
+}
+
+  // Викликати після дозволу сайту
+  observeChatText();
+
+
+  function togglePanel(btn, panel, loader, listSelector) {
+    const isHidden = panel.style.display === "none";
+    panel.style.display = isHidden ? "block" : "none";
+    btn.classList.toggle("success", isHidden);
+    btn.classList.toggle("danger", !isHidden);
+    if (isHidden) loader(panel.querySelector(listSelector));
+  }
+
+  btnTags.addEventListener("click", () => togglePanel(btnTags, tagPanel, loadTags, "#tag-list"));
+  btnTemplates.addEventListener("click", () => togglePanel(btnTemplates, tplPanel, loadTemplates, "#tpl-list"));
+
+})();

@@ -1,0 +1,25 @@
+/* index.css або App.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* форми для темної теми */
+input, textarea, select, button {
+  @apply bg-white text-black border border-gray-300 rounded p-2;
+  @apply dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600;
+}
+
+/* інші приклади */
+.week-card {
+  @apply p-2 border rounded mb-2 bg-gray-800 text-white;
+}
+
+.table-dark {
+  @apply w-full border text-white bg-gray-900;
+}
+
+.table-dark th, .table-dark td {
+  @apply border p-1;
+}
+
+

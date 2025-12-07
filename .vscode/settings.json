@@ -1,0 +1,20 @@
+{
+    "folder-color.pathColors": [
+        {
+            "folderPath": "sp-helper\\client\\",
+            "color": "foldercolorizer.color_33cc33"
+        },
+        {
+            "folderPath": "sp-helper\\extension\\",
+            "color": "foldercolorizer.color_660099"
+        },
+        {
+            "folderPath": "sp-helper\\server\\",
+            "color": "foldercolorizer.color_660000"
+        },
+        {
+            "folderPath": "sp-helper\\db\\",
+            "color": "foldercolorizer.color_00ccff"
+        }
+    ]
+}
